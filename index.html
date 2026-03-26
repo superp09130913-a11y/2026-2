@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 北海道夏日漫遊手帳</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        :root {
+            --soft-green: #f0fff4;
+            --main-green: #4ade80;
+            --accent-yellow: #fef08a;
+            --cute-blue: #e0f2fe;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fffdf7; /* 奶油米色背景 */
+            background-image: radial-gradient(#e5e7eb 0.5px, transparent 0.5px);
+            background-size: 20px 20px; /* 背景點點點效果，像筆記本 */
+        }
+
+        .handwritten-font {
+            font-family: 'ZCOOL KuaiLe', 'Noto Sans TC', cursive;
+        }
+
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .day-active {
+            background-color: var(--main-green) !important;
+            color: white !important;
+            transform: scale(1.05) rotate(-1deg);
+            box-shadow: 4px 4px 0px #166534;
+        }
+
+        .card-pop {
+            border: 3px solid #1e293b;
+            box-shadow: 6px 6px 0px #1e293b;
+            transition: transform 0.2s;
+        }
+
+        .card-pop:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px #1e293b;
+        }
+
+        .timeline-dot {
+            position: relative;
+        }
+
+        .timeline-dot::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 40px;
+            bottom: -20px;
+            width: 4px;
+            border-left: 3px dashed #cbd5e1;
+            transform: translateX(-50%);
+        }
+
+        .timeline-item:last-child .timeline-dot::after {
+            display: none;
+        }
+
+        /* 隱藏滾動條 */
+        .scroll-hide::-webkit-scrollbar { display: none; }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.9); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+<div class="min-h-screen flex flex-col md:flex-row">
+    <!-- 側邊導覽 (手帳索引頁) -->
+    <nav class="w-full md:w-80 p-8 flex flex-col h-screen sticky top-0 z-20">
+        <div class="mb-10 text-center">
+            <div class="inline-block bg-white px-4 py-2 card-pop rotate-[-2deg] mb-4">
+                <h1 class="text-2xl font-black handwritten-font tracking-tighter text-emerald-600">北海道夏日手帳</h1>
+            </div>
+            <p class="text-xs font-bold text-slate-400 tracking-widest uppercase">2026 Summer Trip</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto scroll-hide space-y-3 px-2" id="day-nav">
+            <!-- 由 JS 生成按鈕 -->
+        </div>
+
+        <div class="mt-8 p-4 bg-yellow-100 rounded-2xl border-2 border-yellow-200 rotate-[1deg]">
+            <p class="text-xs font-bold text-yellow-800 flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb"></i> 溫馨提醒
+            </p>
+            <p class="text-[10px] text-yellow-700 mt-1 leading-relaxed">記得預約薰衣草慢車號喔！🌱</p>
+        </div>
+    </nav>
+
+    <!-- 主要內容區 (手帳內容頁) -->
+    <main class="flex-1 p-6 md:p-12 overflow-y-auto">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- 標題裝飾區 -->
+            <header class="mb-10 animate-bounce-in">
+                <div class="flex flex-wrap items-center gap-4 mb-4">
+                    <span id="display-day-count" class="px-4 py-1 bg-blue-500 text-white text-sm font-black rounded-full shadow-[3px_3px_0px_#1e3a8a]">DAY 01</span>
+                    <span id="display-date" class="text-lg font-black text-slate-500 handwritten-font">2026.07.20 MON</span>
+                </div>
+                <h2 id="display-title" class="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4 underline decoration-emerald-400 decoration-8 underline-offset-8">抵達札幌 — 慢節奏開啟</h2>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左側：時間軸行程 -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-3xl p-8 card-pop animate-bounce-in" style="animation-delay: 0.1s;">
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-xl font-black flex items-center gap-3">
+                                <i class="fa-solid fa-paw text-emerald-500"></i>
+                                今日冒險行程
+                            </h3>
+                            <div class="h-1 flex-1 mx-4 border-t-2 border-dashed border-slate-200"></div>
+                        </div>
+                        
+                        <div id="schedule-list" class="space-y-12">
+                            <!-- 由 JS 生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：側邊貼紙區 -->
+                <div class="space-y-6 animate-bounce-in" style="animation-delay: 0.2s;">
+                    
+                    <!-- 住宿卡 -->
+                    <div class="bg-white p-6 rounded-3xl card-pop rotate-[1deg] bg-[url('https://www.transparenttextures.com/patterns/notebook.png')]">
+                        <p class="text-xs font-black text-blue-500 uppercase tracking-widest mb-2 italic">Where to Sleep?</p>
+                        <h4 id="display-hotel" class="text-lg font-black text-slate-800 mb-1">札幌東橫 inn 北口</h4>
+                        <div class="flex gap-1 text-yellow-400 text-xs">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+
+                    <!-- 餐點貼紙 -->
+                    <div class="bg-emerald-50 p-6 rounded-3xl border-2 border-emerald-200 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-200 rounded-full opacity-50"></div>
+                        <h4 class="text-sm font-black text-emerald-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-utensils"></i> 美食筆記
+                        </h4>
+                        <div id="display-meals" class="space-y-4">
+                            <!-- 由 JS 生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 備忘錄 -->
+                    <div class="bg-pink-50 p-6 rounded-3xl border-2 border-pink-100 rotate-[-1deg]">
+                        <h4 class="text-sm font-black text-pink-800 mb-2 italic"># 今日碎碎念</h4>
+                        <p id="display-memo" class="text-xs leading-relaxed text-pink-700 font-medium"></p>
+                    </div>
+
+                    <!-- 交通方式 -->
+                    <div class="bg-slate-800 text-white p-6 rounded-3xl card-pop">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Transport</p>
+                        <p id="display-transport" class="text-xs leading-relaxed opacity-90"></p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const tripData = [
+        {
+            day: 1,
+            date: "07.20 MON",
+            title: "抵達札幌 — 慢節奏開啟",
+            hotel: "札幌東橫 inn 北口",
+            memo: "第一天不趕路，換好 JR Pass 並享受新千歲機場的甜點饗宴，大通公園的啤酒節是夜晚的重頭戲！不要忘記去 Kinotoya 吃冰淇淋哦～",
+            transport: "新千歲機場接駁巴士或 JR 快速機場號。市區建議步行或地鐵。",
+            events: [
+                { time: "10:10", desc: "桃園機場起飛 🛫", icon: "plane", detail: "班機 BR116，預計飛行 4 小時。" },
+                { time: "15:00", desc: "新千歲機場抵達 🛬", icon: "location-dot", detail: "領取行李後前往 JR 服務台換票。" },
+                { time: "16:00", desc: "機場甜點巡禮 🍦", icon: "ice-cream", detail: "Kinotoya 冰淇淋是必吃！" },
+                { time: "20:00", desc: "大通公園啤酒節 🍻", icon: "sparkles", detail: "感受露天啤酒花園的夏日氣氛。" }
+            ],
+            meals: [
+                { name: "拉麵新(ARATA)", isVeg: false, note: "湯頭超醇厚！" },
+                { name: "Kinotoya 冰淇淋", isVeg: true, note: "人生必吃系列。" }
+            ]
+        },
+        {
+            day: 2,
+            date: "07.21 TUE",
+            title: "札幌 — 童話與神宮",
+            hotel: "札幌東橫 inn 北口",
+            memo: "今天全都在「地下鐵東西線」上，是優雅的一日遊。圓山公園的參天古木非常療癒，記得找找有沒有松鼠！",
+            transport: "購買地下鐵一日券 (Donchika Ticket 520円)。",
+            events: [
+                { time: "09:00", desc: "北海道神宮散策 ⛩️", icon: "torii-gate", detail: "在森林環抱中祈福，環境幽靜。" },
+                { time: "13:30", desc: "白色戀人公園 🍫", icon: "cookie", detail: "像是走進童話城堡，巧克力工廠參觀。" },
+                { time: "17:00", desc: "狸小路商店街", icon: "bag-shopping", detail: "各類藥妝與土產一次購齊。" }
+            ],
+            meals: [
+                { name: "Veggy Way", isVeg: true, note: "超好吃的純素漢堡。" },
+                { name: "福之樹 蕃茄拉麵", isVeg: true, note: "健康又濃郁的選擇。" }
+            ]
+        },
+        {
+            day: 3,
+            date: "07.22 WED",
+            title: "札幌 — 三井 Outlet 購物",
+            hotel: "札幌東橫 inn 北口",
+            memo: "血拼行程！北大校園的早晨非常適合散步拍美照。買東西也要記得退稅喔！",
+            transport: "搭乘特急巴士往返 Outlet，單程約 50 分鐘。",
+            events: [
+                { time: "08:30", desc: "北海道大學散步", icon: "school", detail: "校園氣氛安靜，銀杏大道非常壯觀。" },
+                { time: "10:30", desc: "三井 Outlet Park 🛍️", icon: "cart-shopping", detail: "品牌多多，準備好你的信用卡！" },
+                { time: "19:00", desc: "JR Tower 夜景", icon: "city", detail: "俯瞰札幌夜景，畫下完美句點。" }
+            ],
+            meals: [
+                { name: "Taj Mahal 咖哩", isVeg: true, note: "Outlet 內的優質素食。" },
+                { name: "JYOTI Indian", isVeg: true, note: "起司烤餅一生推。" }
+            ]
+        },
+        {
+            day: 4,
+            date: "07.23 THU",
+            title: "札幌 → 小樽 → 旭川",
+            hotel: "旭川東橫 inn 東口",
+            memo: "JR Pass 首日啟動！小樽運河是永恆的浪漫，記得去逛逛音樂盒博物館，聲音超級療癒。",
+            transport: "JR Pass Day 1。區間快車至小樽，特急至旭川。",
+            events: [
+                { time: "10:30", desc: "小樽運河散策 ⚓", icon: "water", detail: "玻璃工藝、音樂盒與懷舊倉庫。" },
+                { time: "14:00", desc: "LeTAO 本店午茶 🍰", icon: "cake-slice", detail: "招牌雙層乳酪蛋糕必點。" },
+                { time: "16:30", desc: "移動前往旭川", icon: "train", detail: "搭乘特急，在車上小睡一下。" }
+            ],
+            meals: [
+                { name: "小樽 薮半蕎麥麵", isVeg: true, note: "百年老屋的香氣。" },
+                { name: "一藏牛奶拉麵", isVeg: true, note: "旭川特有的濃郁滋味。" }
+            ]
+        },
+        {
+            day: 5,
+            date: "07.24 FRI",
+            title: "旭川 — 富良野花海",
+            hotel: "旭川東橫 inn 東口",
+            memo: "本日重點：富良野慢車號！坐在開放式車廂看著窗外紫色花海，這就是夏天啊！",
+            transport: "JR Pass Day 2。利用富良野線 Norokko 號。",
+            events: [
+                { time: "09:00", desc: "白金青池秘境", icon: "droplet", detail: "如夢似幻的藍色水面。" },
+                { time: "11:00", desc: "富田農場花海 🌸", icon: "leaf", detail: "滿山遍野的薰衣草與彩虹花田。" },
+                { time: "13:00", desc: "哈密瓜農場", icon: "ice-cream", detail: "富良野哈密瓜，甜度爆表！" }
+            ],
+            meals: [
+                { name: "Sonomamma 餐盒", isVeg: true, note: "清爽的在地蔬菜料理。" },
+                { name: "Ygeia 希臘風", isVeg: true, note: "旭川知名的蔬食餐廳。" }
+            ]
+        },
+        {
+            day: 6,
+            date: "07.25 SAT",
+            title: "美瑛 — 丘陵大冒險",
+            hotel: "東室蘭 APA 飯店",
+            memo: "騎電動車在拼布之路馳騁！雖然有坡度，但風景絕對值得。傍晚要做長途移動，記得買些車上小點心。",
+            transport: "JR Pass Day 3。美瑛租借電動車，傍晚大移動。",
+            events: [
+                { time: "09:00", desc: "拼布之路騎行 🚲", icon: "bicycle", detail: "尋找廣告中的名樹們。" },
+                { time: "13:30", desc: "四季彩之丘", icon: "clover", detail: "坐著耕耘機巡航壯麗花田。" },
+                { time: "16:00", desc: "大移動開始 🚆", icon: "train", detail: "一路向南，前往室蘭。" }
+            ],
+            meals: [
+                { name: "Amadeus 咖哩", isVeg: true, note: "隱藏版的蔬食好味道。" },
+                { name: "TERRA 餐廳", isVeg: true, note: "札幌轉乘時的高質感選擇。" }
+            ]
+        },
+        {
+            day: 7,
+            date: "07.26 SUN",
+            title: "登別 → 洞爺湖 煙火",
+            hotel: "華美日本溫泉飯店",
+            memo: "地獄谷的硫磺味很有感！晚上在洞爺湖看煙火，建議可以去湖邊草地坐著看，最震撼。",
+            transport: "JR Pass Day 4。搭配道南巴士。",
+            events: [
+                { time: "09:00", desc: "登別地獄谷 ♨️", icon: "fire", detail: "體驗火山大地的震撼感。" },
+                { time: "15:00", desc: "洞爺湖畔步道", icon: "palette", detail: "散步、看湖、發呆。" },
+                { time: "20:45", desc: "湖上煙火大會 🎆", icon: "burst", detail: "夏夜最燦爛的記憶。" }
+            ],
+            meals: [
+                { name: "ISEKURA 拉麵", isVeg: true, note: "登別的溫暖美味。" },
+                { name: "Meguriya 佛陀碗", isVeg: true, note: "純素、健康、美味。" }
+            ]
+        },
+        {
+            day: 8,
+            date: "07.27 MON",
+            title: "洞爺湖 → 函館 夜景",
+            hotel: "函館東橫 inn 站前",
+            memo: "前往函館的火車一定要選 C/D 席！海景會讓你忘記車程的漫長。函館夜景山上冷，外套要帶！",
+            transport: "JR Pass Day 5。搭乘特急北斗號。",
+            events: [
+                { time: "09:00", desc: "湖邊單車慢活", icon: "bicycle", detail: "在微風中環繞美麗洞爺湖。" },
+                { time: "15:30", desc: "北斗號海景列車 🚆", icon: "train-subway", detail: "沿著海灣前行，風景絕佳。" },
+                { time: "19:00", desc: "函館山百萬夜景 🌃", icon: "moon", detail: "世界三大夜景之一，必衝！" }
+            ],
+            meals: [
+                { name: "Lake Hill Farm", isVeg: true, note: "披薩與冰淇淋是絕配。" },
+                { name: "Taom Café", isVeg: true, note: "函館溫馨的蔬食空間。" }
+            ]
+        },
+        {
+            day: 9,
+            date: "07.28 TUE",
+            title: "深度函館行 — 散策",
+            hotel: "函館東橫 inn 站前",
+            memo: "函館市電超可愛！搖搖晃晃地在城市穿梭。金森倉庫很適合買最後的紀念品，特別是起司蛋糕。",
+            transport: "購買函館市電一日券 (600円)。",
+            events: [
+                { time: "09:00", desc: "函館朝市活力 🌞", icon: "sun", detail: "吃現烤玉米，感受港町風情。" },
+                { time: "10:30", desc: "五稜郭星之城", icon: "star", detail: "完美的星形堡壘，非常壯觀。" },
+                { time: "13:30", desc: "元町異國散步", icon: "church", detail: "八幡坂、舊領事館，超好拍。" }
+            ],
+            meals: [
+                { name: "朝市現烤蔬果", isVeg: true, note: "超甜哈密瓜與烤玉米。" },
+                { name: "Miruya 蔬菜吧", isVeg: true, note: "當地食材的主題饗宴。" }
+            ]
+        },
+        {
+            day: 10,
+            date: "07.29 WED",
+            title: "函館 → 溫暖的家",
+            hotel: "Sweet Home",
+            memo: "最後一天了！去女子修道院吃支冰淇淋作為完美的 Endding 吧。北海道，下次見！",
+            transport: "機場接駁巴士 (函館站至機場)。",
+            events: [
+                { time: "09:30", desc: "女子修道院", icon: "synagogue", detail: "優美的建築與傳說中最強冰淇淋。" },
+                { time: "15:00", desc: "函館機場報到", icon: "plane-up", detail: "最後的免稅店衝刺！" },
+                { time: "17:45", desc: "星宇 JX861 起飛 ✈️", icon: "plane-arrival", detail: "平安飛向台北。" }
+            ],
+            meals: [
+                { name: "Hoteiya 三明治", isVeg: true, note: "清甜好滋味。" },
+                { name: "星宇特別餐", isVeg: true, note: "記得預訂專屬蔬食。" }
+            ]
+        }
+    ];
+
+    let currentDay = 1;
+
+    function renderNav() {
+        const nav = document.getElementById('day-nav');
+        nav.innerHTML = tripData.map(d => `
+            <button onclick="switchDay(${d.day})" class="w-full text-left px-5 py-4 rounded-2xl sidebar-item transition-all duration-300 flex items-center gap-4 ${currentDay === d.day ? 'day-active' : 'text-slate-500 bg-white hover:bg-emerald-50'}">
+                <span class="text-[10px] font-black opacity-60 w-10 handwritten-font">DAY ${d.day}</span>
+                <span class="text-xs font-black truncate">${d.title}</span>
+            </button>
+        `).join('');
+    }
+
+    function switchDay(day) {
+        if (currentDay === day) return;
+        currentDay = day;
+        renderNav();
+        renderDayContent();
+        const main = document.querySelector('main');
+        main.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDayContent() {
+        const data = tripData.find(d => d.day === currentDay);
+        
+        document.getElementById('display-day-count').innerText = `DAY ${data.day.toString().padStart(2, '0')}`;
+        document.getElementById('display-date').innerText = data.date;
+        document.getElementById('display-title').innerText = data.title;
+        document.getElementById('display-hotel').innerText = data.hotel;
+        document.getElementById('display-memo').innerText = data.memo;
+        document.getElementById('display-transport').innerText = data.transport;
+
+        // 重新觸發動畫
+        const mainElements = document.querySelectorAll('.animate-bounce-in');
+        mainElements.forEach(el => {
+            el.style.animation = 'none';
+            el.offsetHeight; 
+            el.style.animation = null;
+        });
+
+        // 渲染行程
+        const scheduleList = document.getElementById('schedule-list');
+        scheduleList.innerHTML = data.events.map((e, idx) => `
+            <div class="flex gap-6 timeline-item">
+                <div class="flex flex-col items-center timeline-dot">
+                    <div class="w-12 h-12 bg-white border-4 border-slate-800 rounded-full flex items-center justify-center z-10 shadow-[4px_4px_0px_#1e293b]">
+                        <i class="fa-solid fa-${e.icon} text-slate-800 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex-1 pb-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-xs font-black bg-yellow-200 text-yellow-900 px-2 py-0.5 rounded rotate-[-1deg]">${e.time}</span>
+                        <h4 class="font-black text-slate-800 text-lg handwritten-font">${e.desc}</h4>
+                    </div>
+                    <div class="bg-blue-50/50 p-4 rounded-2xl border-2 border-dashed border-blue-200">
+                        <p class="text-xs text-slate-500 font-bold leading-relaxed">${e.detail}</p>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // 渲染餐點
+        const mealList = document.getElementById('display-meals');
+        mealList.innerHTML = data.meals.map(m => `
+            <div class="p-3 bg-white rounded-xl border-2 border-slate-100 shadow-sm">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-sm font-black text-slate-800">${m.name}</span>
+                    ${m.isVeg ? '<span class="text-[10px] bg-green-100 text-green-700 px-1.5 rounded-full font-bold">🌱</span>' : ''}
+                </div>
+                <p class="text-[10px] text-slate-400 font-bold italic">${m.note}</p>
+            </div>
+        `).join('');
+    }
+
+    window.onload = () => {
+        renderNav();
+        renderDayContent();
+    };
+</script>
+
+</body>
+</html>
